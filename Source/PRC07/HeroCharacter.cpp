@@ -12,6 +12,8 @@
 
 #include "InputActionValue.h"
 
+#include "HeroHUDWidget.h"
+
 AHeroCharacter::AHeroCharacter()
 
 {
@@ -61,6 +63,20 @@ void AHeroCharacter::BeginPlay()
 		{
 
 			Sub->AddMappingContext(DefaultMappingContext, 0);
+
+		}
+
+		if (HUDClass)
+
+		{
+
+			if (UHeroHUDWidget* HUD = CreateWidget<UHeroHUDWidget>(PC, HUDClass))
+
+			{
+
+				HUD->AddToViewport();
+
+			}
 
 		}
 
@@ -125,5 +141,41 @@ void AHeroCharacter::Look(const FInputActionValue& Value)
 	AddControllerYawInput(Input.X);
 
 	AddControllerPitchInput(Input.Y);
+
+}
+
+void AHeroCharacter::AddScore(int32 Amount)
+
+{
+
+	Score += Amount;
+
+	OnScoreChanged.Broadcast(Score);
+
+}
+
+void AHeroCharacter::Heal(float Amount)
+
+{
+
+	Health = FMath::Min(Health + Amount, MaxHealth);
+
+	OnHealthChanged.Broadcast(Health, MaxHealth);
+
+}
+
+float AHeroCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent,
+
+	AController* EventInstigator, AActor* DamageCauser)
+
+{
+
+	const float Damage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+
+	Health = FMath::Max(Health - Damage, 0.f);
+
+	OnHealthChanged.Broadcast(Health, MaxHealth);
+
+	return Damage;
 
 }
